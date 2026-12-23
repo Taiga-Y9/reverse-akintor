@@ -3,368 +3,599 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>逆アキネイター</title>
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <title>逆アキネイター | AIが思い浮かべたお題を当てよう！</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: M PLUS Rounded 1c（ポップで丸みのある日本語フォント） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    :root {
-      --bg: #fff9f0;
-      --primary: #ff6b6b;
-      --primary-dark: #e05252;
-      --secondary: #4ecdc4;
-      --secondary-dark: #38b2a9;
-      --text: #333;
-      --card: #ffffff;
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background: linear-gradient(135deg, #FFF5E4 0%, #E0F4FF 50%, #F3E8FF 100%);
+      min-height: 100vh;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'M PLUS Rounded 1c', sans-serif; }
-    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
-    #app { width: 100%; max-width: 520px; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); position: relative; }
 
-    /* ヘッダー */
-    header { text-align: center; padding: 18px 16px 10px; }
-    .title {
-      font-size: 2.2rem; font-weight: 800; color: var(--primary);
-      text-shadow: 3px 3px 0 #ffe66d; letter-spacing: 0.05em;
+    /* ポップな立体ボタン */
+    .btn-pop {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
-    .subtitle { font-size: 0.85rem; color: #666; margin-top: 4px; }
+    .btn-pop:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.15) !important;
+    }
 
-    /* 画面切り替え */
-    .screen { display: none; flex: 1; flex-direction: column; padding: 16px; }
-    .screen.active { display: flex; }
+    /* タイトルのふわふわアニメーション */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+    .animate-float {
+      animation: float 3.5s ease-in-out infinite;
+    }
 
-    /* ボタン */
-    .btn {
-      border: none; border-radius: 16px; padding: 14px 20px; font-size: 1.05rem; font-weight: 700;
-      cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; color: white;
-      background: var(--primary); box-shadow: 0 5px 0 var(--primary-dark);
+    /* 吹き出しのポップインアニメーション */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--primary-dark); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    .btn-sec { background: var(--secondary); box-shadow: 0 5px 0 var(--secondary-dark); }
-    .btn-sec:active { box-shadow: 0 1px 0 var(--secondary-dark); }
-    .btn-ghost { background: #e0e0e0; color: #444; box-shadow: 0 4px 0 #bbb; font-size: 0.9rem; padding: 10px 16px; }
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
 
-    /* タイトル画面 */
-    #screen-title { justify-content: space-between; align-items: center; text-align: center; padding-top: 60px; padding-bottom: 40px; }
-    .api-box {
-      width: 100%; background: var(--card); border-radius: 16px; padding: 16px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: left; font-size: 0.85rem;
+    /* チャット欄のスクロールバーをすっきりさせる */
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
     }
-    .api-box input {
-      width: 100%; padding: 10px 12px; border: 2px solid #ddd; border-radius: 10px;
-      margin-top: 8px; font-size: 0.9rem; outline: none;
+    .chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
     }
-    .api-box input:focus { border-color: var(--secondary); }
-    .api-note { font-size: 0.75rem; color: #888; margin-top: 6px; line-height: 1.4; }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 9999px;
+    }
 
-    /* ジャンル選択画面 */
-    .card {
-      background: var(--card); border-radius: 20px; padding: 18px; margin-bottom: 16px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    /* 紙吹雪アニメーション */
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
-    .genre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-    .genre-btn {
-      background: #fff3d6; color: #444; border: 2px solid #ffd166; border-radius: 14px;
-      padding: 12px; font-weight: 700; cursor: pointer; font-size: 0.95rem;
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 10px;
+      height: 14px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
     }
-    .genre-btn.all { grid-column: span 2; background: linear-gradient(135deg, #ff9a9e, #fad0c4); border-color: #ff6b6b; color: #fff; font-size: 1.05rem; }
-    .genre-btn:hover { transform: scale(1.02); }
-    .custom-input { width: 100%; padding: 10px 12px; border: 2px solid #ddd; border-radius: 12px; margin-top: 8px; font-size: 0.95rem; }
-    .warn-text { font-size: 0.75rem; color: #d9534f; background: #fff5f5; padding: 8px 10px; border-radius: 8px; margin-top: 8px; line-height: 1.4; }
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; font-weight: 700; }
-
-    /* ゲーム画面 (LINE風) */
-    #screen-game { padding: 0; height: calc(100vh - 80px); }
-    .game-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 16px; background: white; border-bottom: 2px solid #f0e6d2;
-      font-weight: 700; font-size: 0.9rem;
-    }
-    .count-badge { background: var(--primary); color: white; padding: 4px 12px; border-radius: 99px; font-size: 0.85rem; }
-    #chat-area {
-      flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;
-      background: #e8f4f8;
-    }
-    .msg { max-width: 78%; padding: 10px 14px; border-radius: 18px; font-size: 0.95rem; line-height: 1.4; position: relative; word-break: break-word; }
-    .msg-user { align-self: flex-start; background: #ffffff; border-bottom-left-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-    .msg-ai { align-self: flex-end; background: #95ec69; border-bottom-right-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: right; }
-    .msg-sys { align-self: center; background: rgba(0,0,0,0.08); color: #555; font-size: 0.8rem; border-radius: 99px; padding: 5px 14px; max-width: 90%; text-align: center; }
-    .badge { display: inline-block; font-weight: 800; font-size: 1rem; padding: 2px 8px; border-radius: 8px; background: white; color: #222; }
-    .badge-yes { color: #16a34a; }
-    .badge-no { color: #dc2626; }
-    .badge-part { color: #d97706; }
-    .badge-correct { background: #ffe66d; color: #d9534f; font-size: 1.1rem; }
-    .hint-text { font-size: 0.82rem; margin-top: 6px; color: #2c4a2e; }
-
-    .input-bar { display: flex; gap: 8px; padding: 10px 12px; background: white; border-top: 2px solid #f0e6d2; }
-    .input-bar input { flex: 1; padding: 10px 14px; border: 2px solid #ddd; border-radius: 99px; font-size: 0.95rem; outline: none; }
-    .input-bar input:focus { border-color: var(--secondary); }
-    .input-bar button { padding: 10px 18px; border-radius: 99px; font-size: 0.95rem; }
-
-    /* モーダル */
-    .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-      justify-content: center; align-items: center; padding: 20px; z-index: 100;
-    }
-    .modal-bg.active { display: flex; }
-    .modal { background: white; border-radius: 24px; padding: 24px; text-align: center; width: 100%; max-width: 360px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-    .modal h2 { font-size: 1.4rem; margin-bottom: 10px; color: var(--primary); }
-    .modal .answer-word { font-size: 1.8rem; font-weight: 800; color: #333; background: #fff3d6; padding: 10px; border-radius: 12px; margin: 14px 0; }
-    .modal-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
   </style>
 </head>
-<body>
-<div id="app">
-  <header>
-    <div class="title">逆アキネイター</div>
-    <div class="subtitle">AIが思い浮かべた「単語」を質問で当てろ！</div>
-  </header>
+<body class="flex items-center justify-center p-2 sm:p-4 text-slate-800">
 
-  <!-- 1. タイトル画面 -->
-  <div id="screen-title" class="screen active">
-    <button class="btn" style="width: 80%; font-size: 1.25rem; padding: 16px;" onclick="goToSelect()">ゲーム開始！</button>
-  </div>
+  <!-- アプリ全体のコンテナ -->
+  <div id="app-container" class="relative w-full max-w-md h-[92vh] sm:h-[850px] max-h-[900px] bg-white/95 backdrop-blur-sm rounded-[2rem] shadow-2xl border-4 border-white overflow-hidden flex flex-col">
 
-  <!-- 2. ジャンル選択画面 -->
-  <div id="screen-select" class="screen">
-    <div class="card">
-      <div class="toggle-row">
-        <span>💡 簡単モード（一言ヒントあり）</span>
-        <input type="checkbox" id="easy-mode-toggle" style="width: 20px; height: 20px; accent-color: var(--primary);">
+    <!-- ==================== 1. タイトル画面 ==================== -->
+    <section id="screen-title" class="flex-1 flex flex-col justify-between items-center p-6 sm:p-8 bg-gradient-to-b from-sky-100 via-white to-amber-50">
+      <div class="w-full flex flex-col items-center mt-8 sm:mt-12">
+        <div class="inline-flex items-center gap-2 bg-white px-4 py-1.5 rounded-full shadow-sm border border-amber-200 mb-6">
+          <i class="fa-solid fa-sparkles text-amber-400"></i>
+          <span class="text-xs sm:text-sm font-bold text-amber-600 tracking-wide">AIの頭の中を当ててみよう！</span>
+        </div>
+
+        <div class="animate-float text-center">
+          <div class="text-5xl sm:text-6xl font-black tracking-tight leading-none drop-shadow-[0_4px_0_rgba(0,0,0,0.08)]">
+            <span class="inline-block text-rose-500 -rotate-3">逆</span><span class="inline-block text-amber-500 rotate-2">ア</span><span class="inline-block text-emerald-500 -rotate-2">キ</span><span class="inline-block text-sky-500 rotate-3">ネ</span><span class="inline-block text-violet-500 -rotate-1">イ</span><span class="inline-block text-pink-500 rotate-2">タ</span><span class="inline-block text-orange-500 -rotate-2">ー</span>
+          </div>
+          <p class="mt-4 text-sm font-bold text-slate-500 bg-white/80 inline-block px-4 py-1 rounded-full">
+            20回の質問でAIの「秘密のお題」を見破れ！
+          </p>
+        </div>
+
+        <div class="mt-10 relative">
+          <div class="w-28 h-28 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 flex items-center justify-center shadow-lg border-4 border-white">
+            <i class="fa-solid fa-robot text-white text-5xl"></i>
+          </div>
+          <div class="absolute -top-2 -right-4 bg-amber-300 text-amber-900 font-black text-xs px-3 py-1.5 rounded-2xl shadow-md rotate-6 border-2 border-white">
+            当てれるかな？
+          </div>
+        </div>
       </div>
-      <div style="font-size:0.75rem; color:#777; margin-top:4px;">OFFのときは「はい／いいえ」などの判定だけで答えます</div>
-    </div>
 
-    <div class="card">
-      <h3>🎯 ジャンルを選ぶ（安定モード）</h3>
-      <div class="genre-grid">
-        <button class="genre-btn all" onclick="startPreset('神羅万象')">✨ 神羅万象（すべて）</button>
-        <button class="genre-btn" onclick="startPreset('食べ物')">🍔 食べ物</button>
-        <button class="genre-btn" onclick="startPreset('動物')">🦁 動物</button>
-        <button class="genre-btn" onclick="startPreset('日用品・家電')">📱 日用品・家電</button>
-        <button class="genre-btn" onclick="startPreset('エンタメ・キャラ')">🎮 エンタメ</button>
+      <div class="w-full mb-4 sm:mb-8">
+        <button id="btn-to-genre" class="btn-pop w-full py-4 sm:py-5 rounded-3xl bg-gradient-to-r from-rose-500 to-orange-400 text-white font-black text-2xl tracking-wider shadow-[0_6px_0_#be123c] hover:brightness-105 cursor-pointer flex items-center justify-center gap-3">
+          <i class="fa-solid fa-play text-xl"></i>
+          開始
+        </button>
+        <p class="text-center text-xs text-slate-400 mt-4 font-medium">
+          Powered by Gemini API
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ジャンル選択画面 ==================== -->
+    <section id="screen-genre" class="hidden flex-1 flex flex-col bg-slate-50 overflow-hidden">
+      <div class="bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between shadow-sm z-10">
+        <button id="btn-back-title" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition cursor-pointer">
+          <i class="fa-solid fa-arrow-left text-lg"></i>
+        </button>
+        <h2 class="font-black text-lg text-slate-700">ジャンルを選んでね</h2>
+        <div class="w-9"></div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto chat-scroll p-4 sm:p-5 space-y-4">
+        <!-- 簡単モード切り替え -->
+        <div class="bg-white p-3.5 rounded-2xl border-2 border-emerald-100 shadow-sm">
+          <label class="flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="text-sm font-black text-emerald-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-lightbulb text-amber-400"></i> 簡単モード（一言ヒントあり）
+              </div>
+              <div class="text-[11px] text-slate-400 font-medium mt-0.5">OFFのときは「はい／いいえ」などの判定のみ</div>
+            </div>
+            <div class="relative inline-flex items-center">
+              <input type="checkbox" id="easy-mode-toggle" class="sr-only peer">
+              <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-emerald-400 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </div>
+          </label>
+        </div>
+
+        <!-- プリセットジャンル -->
+        <div>
+          <p class="text-xs font-bold text-slate-400 mb-2.5 px-1 flex items-center gap-1.5">
+            <i class="fa-solid fa-list-ul"></i> プリセットジャンル（安定・おすすめ）
+          </p>
+          <div class="grid grid-cols-1 gap-2.5">
+            <button data-genre="神羅万象" class="genre-btn btn-pop w-full p-3.5 rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400 text-white font-black text-left shadow-[0_4px_0_rgba(109,40,217,0.5)] flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-white/25 flex items-center justify-center text-xl">🌌</span>
+                <div>
+                  <div class="text-base leading-tight">神羅万象</div>
+                  <div class="text-[11px] font-medium text-white/90">リストの中のすべてが対象！</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-white/80"></i>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button data-genre="食べ物" class="genre-btn btn-pop p-3.5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-400 text-slate-700 font-bold shadow-[0_3px_0_#fde68a] flex flex-col items-center gap-1.5 cursor-pointer">
+                <span class="text-2xl">🍔</span>
+                <span class="text-sm">食べ物</span>
+              </button>
+              <button data-genre="動物" class="genre-btn btn-pop p-3.5 rounded-2xl bg-white border-2 border-emerald-200 hover:border-emerald-400 text-slate-700 font-bold shadow-[0_3px_0_#a7f3d0] flex flex-col items-center gap-1.5 cursor-pointer">
+                <span class="text-2xl">🦁</span>
+                <span class="text-sm">動物</span>
+              </button>
+              <button data-genre="日用品・家電" class="genre-btn btn-pop p-3.5 rounded-2xl bg-white border-2 border-sky-200 hover:border-sky-400 text-slate-700 font-bold shadow-[0_3px_0_#bae6fd] flex flex-col items-center gap-1.5 cursor-pointer">
+                <span class="text-2xl">🏠</span>
+                <span class="text-sm">日用品・家電</span>
+              </button>
+              <button data-genre="ゲーム・エンタメ" class="genre-btn btn-pop p-3.5 rounded-2xl bg-white border-2 border-rose-200 hover:border-rose-400 text-slate-700 font-bold shadow-[0_3px_0_#fecdd3] flex flex-col items-center gap-1.5 cursor-pointer">
+                <span class="text-2xl">🎮</span>
+                <span class="text-sm">ゲーム・エンタメ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="flex-shrink mx-3 text-xs font-bold text-slate-400">または</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- 自由ジャンル指定 -->
+        <div class="bg-white p-4 rounded-3xl border-2 border-indigo-100 shadow-sm space-y-3">
+          <label for="custom-genre-input" class="text-sm font-black text-indigo-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> 自由ジャンル指定モード
+          </label>
+          <input id="custom-genre-input" type="text" placeholder="例：APEX、ジブリ映画、戦国武将..." class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-indigo-400 focus:bg-white focus:outline-none text-sm font-bold transition">
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-start gap-2">
+            <i class="fa-solid fa-circle-info text-amber-500 mt-0.5 text-xs"></i>
+            <p class="text-[11px] leading-relaxed text-amber-800 font-medium">
+              ※自由ジャンル指定では、お題の選定をAIに任せるため、途中でAIがお題を忘れたりブレたりする可能性があります。
+            </p>
+          </div>
+
+          <button id="btn-start-custom" class="btn-pop w-full py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-sm shadow-[0_4px_0_#4338ca] cursor-pointer flex items-center justify-center gap-2">
+            <span>このジャンルで開始！</span>
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ゲーム画面（LINE風チャットUI） ==================== -->
+    <section id="screen-game" class="hidden flex-1 flex flex-col bg-[#7494C0]/20 overflow-hidden relative">
+      <header class="bg-white/95 backdrop-blur px-3 py-2.5 border-b border-slate-200 shadow-sm flex items-center justify-between z-10 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-game-home" title="タイトルに戻る" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition cursor-pointer flex-shrink-0">
+            <i class="fa-solid fa-house text-sm"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-slate-400 leading-none">ジャンル</div>
+            <div id="display-genre" class="font-black text-sm text-slate-800 truncate">神羅万象</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <div id="remaining-badge" class="bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1">
+            <span>残り</span>
+            <span id="display-remaining" class="text-sm">20</span>
+            <span>回</span>
+          </div>
+          <button id="btn-give-up" class="bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer">
+            答えを見る
+          </button>
+        </div>
+      </header>
+
+      <main id="chat-area" class="flex-1 overflow-y-auto chat-scroll p-3 sm:p-4 space-y-4"></main>
+
+      <!-- AI思考中インジケーター -->
+      <div id="typing-indicator" class="hidden px-4 pb-2 flex justify-end">
+        <div class="bg-white px-4 py-2 rounded-2xl rounded-tr-sm shadow-sm flex items-center gap-2 text-xs font-bold text-slate-500">
+          <i class="fa-solid fa-circle-notch fa-spin text-sky-500"></i>
+          AIが考え中...
+        </div>
+      </div>
+
+      <footer class="bg-white border-t border-slate-200 p-3 z-10">
+        <form id="chat-form" class="flex items-center gap-2">
+          <input id="user-input" type="text" autocomplete="off" placeholder="例：食べられますか？ / カレーですか？" class="flex-1 px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white focus:outline-none text-sm font-bold transition">
+          <button id="btn-send" type="submit" class="btn-pop px-4 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm shadow-[0_3px_0_#0369a1] cursor-pointer flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      </footer>
+    </section>
+
+    <!-- ==================== モーダル：20回終了確認 ==================== -->
+    <div id="modal-limit" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-sm z-40 flex items-center justify-center p-5">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border-4 border-amber-200 text-center space-y-4 animate-pop-in">
+        <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-3xl">
+          <i class="fa-solid fa-hourglass-end"></i>
+        </div>
+        <h3 class="text-xl font-black text-slate-800">20回の質問が終了しました！</h3>
+        <p class="text-sm font-medium text-slate-500">
+          ここで答えを見ますか？<br>それとも回数制限なしでこのまま続けますか？
+        </p>
+        <div class="space-y-2.5 pt-2">
+          <button id="btn-limit-continue" class="btn-pop w-full py-3 rounded-2xl bg-sky-500 text-white font-black text-sm shadow-[0_4px_0_#0369a1] cursor-pointer">
+            そのまま続行する（追加質問）
+          </button>
+          <button id="btn-limit-reveal" class="btn-pop w-full py-3 rounded-2xl bg-rose-500 text-white font-black text-sm shadow-[0_4px_0_#be123c] cursor-pointer">
+            答えを見る
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <h3>🛠 自由ジャンル指定モード</h3>
-      <input type="text" id="custom-genre-input" class="custom-input" placeholder="例: APEX、ポケモンの技、ジブリ作品...">
-      <div class="warn-text">
-        ⚠️ <strong>ご注意</strong>：自由ジャンルではAIが自分で「単語」を決めるため、ごく稀にお題を忘れたり判定がブレたりすることがあります。
+    <!-- ==================== モーダル：クリア / 結果発表 ==================== -->
+    <div id="modal-result" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-5">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border-4 border-white text-center space-y-4 animate-pop-in">
+        <div id="result-icon-wrap" class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl shadow-inner">
+          <i id="result-icon" class="fa-solid fa-trophy"></i>
+        </div>
+        <h3 id="result-title" class="text-2xl font-black text-slate-800">大正解！</h3>
+        <div class="bg-slate-50 rounded-2xl p-4 border-2 border-dashed border-slate-200">
+          <div class="text-xs font-bold text-slate-400 mb-1">秘密のお題は…</div>
+          <div id="result-topic" class="text-3xl font-black text-rose-500 tracking-wide">カレーライス</div>
+        </div>
+        <p id="result-stats" class="text-sm font-bold text-slate-500">質問回数：5回</p>
+        <div class="pt-2">
+          <button id="btn-play-again" class="btn-pop w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-white font-black text-base shadow-[0_4px_0_#047857] cursor-pointer flex items-center justify-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i> もう一度遊ぶ
+          </button>
+        </div>
       </div>
-      <button class="btn btn-sec" style="width: 100%; margin-top: 10px;" onclick="startCustom()">このジャンルで開始！</button>
     </div>
 
-    <button class="btn btn-ghost" onclick="showScreen('screen-title')">← タイトルに戻る</button>
-  </div>
-
-  <!-- 3. ゲーム画面 -->
-  <div id="screen-game" class="screen">
-    <div class="game-bar">
-      <span id="genre-display">ジャンル：-</span>
-      <span class="count-badge" id="remain-display">残り 20回</span>
+    <!-- カスタムアラート -->
+    <div id="modal-toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg animate-pop-in whitespace-nowrap">
+      メッセージ
     </div>
-    <div id="chat-area"></div>
-    <div class="input-bar">
-      <input type="text" id="question-input" placeholder="例：食べられますか？／カレーですか？" onkeypress="if(event.key==='Enter') sendQuestion()">
-      <button class="btn btn-sec" id="send-btn" onclick="sendQuestion()">送信</button>
-    </div>
+
   </div>
-</div>
 
-<!-- モーダル（20回終了 / クリア） -->
-<div class="modal-bg" id="modal">
-  <div class="modal">
-    <h2 id="modal-title">結果</h2>
-    <p id="modal-desc"></p>
-    <div class="answer-word" id="modal-answer" style="display:none;"></div>
-    <div class="modal-btns" id="modal-btns"></div>
-  </div>
-</div>
+  <script>
+    const PRESET_TOPICS = {
+      "食べ物": [
+        "カレーライス", "ラーメン", "お寿司", "たこ焼き", "オムライス",
+        "ハンバーグ", "餃子", "フライドポテト", "ピザ", "おにぎり",
+        "味噌汁", "ショートケーキ", "プリン", "アイスクリーム", "リンゴ",
+        "バナナ", "スイカ", "納豆", "チョコレート", "パンケーキ",
+        "唐揚げ", "うどん", "焼き肉", "メロンパン", "ポップコーン"
+      ],
+      "動物": [
+        "ライオン", "ペンギン", "イルカ", "パンダ", "ゾウ",
+        "キリン", "柴犬", "猫", "コアラ", "カンガルー",
+        "カブトムシ", "カエル", "フクロウ", "ウサギ", "ハムスター",
+        "サメ", "クジラ", "フラミンゴ", "ゴリラ", "ワニ",
+        "リス", "カメ", "ハリネズミ", "チンパンジー", "ホッキョクグマ"
+      ],
+      "日用品・家電": [
+        "冷蔵庫", "洗濯機", "電子レンジ", "掃除機", "エアコン",
+        "スマートフォン", "ドライヤー", "炊飯器", "歯ブラシ", "傘",
+        "ハサミ", "ボールペン", "目覚まし時計", "鏡", "タオル",
+        "トースター", "扇風機", "イヤホン", "リモコン", "ホッチキス",
+        "体温計", "マグカップ", "充電器", "スリッパ", "加湿器"
+      ],
+      "ゲーム・エンタメ": [
+        "マリオ", "ピカチュウ", "マインクラフト", "トランプ", "チェス",
+        "オセロ", "将棋", "ルービックキューブ", "UNO", "カラオケ",
+        "ピアノ", "ギター", "テニス", "サッカー", "野球",
+        "バスケットボール", "ジェットコースター", "観覧車", "花火", "漫画",
+        "映画館", "YouTube", "Nintendo Switch", "テトリス", "クレーンゲーム"
+      ]
+    };
+    PRESET_TOPICS["神羅万象"] = Object.values(PRESET_TOPICS).flat();
 
-<script>
-  // 安定モード用のお題リスト
-  const WORD_LISTS = {
-    '食べ物': ['カレーライス', '寿司', 'ラーメン', 'オムライス', 'ハンバーグ', 'たこ焼き', 'メロンパン', 'プリン', '唐揚げ', 'りんご', 'チョコレート', '味噌汁'],
-    '動物': ['ペンギン', 'カピバラ', 'キリン', 'イルカ', 'コアラ', 'レッサーパンダ', 'フクロウ', 'カエル', '柴犬', 'シャチ', 'カメレオン', 'ハムスター'],
-    '日用品・家電': ['ドライヤー', '電子レンジ', '歯ブラシ', '扇風機', '傘', 'リモコン', '冷蔵庫', 'イヤホン', '洗濯機', 'ハサミ', '目覚まし時計', '掃除機'],
-    'エンタメ・キャラ': ['ドラえもん', 'ピカチュウ', 'マリオ', '孫悟空', 'トトロ', 'ルフィ', 'ミッキーマウス', 'スプラトゥーン', 'マイクラ', 'ハリー・ポッター']
-  };
-  WORD_LISTS['神羅万象'] = Object.values(WORD_LISTS).flat();
+    let state = {
+      genre: "",
+      secretWord: "",
+      questionCount: 0,
+      maxQuestions: 20,
+      isExtended: false,
+      easyMode: false,
+      isLoading: false
+    };
 
-  let state = {
-    apiKey: '',
-    genre: '',
-    secretWord: '',
-    remain: 20,
-    easyMode: false,
-    history: [],
-    isLoading: false,
-    isExtended: false
-  };
+    const screens = {
+      title: document.getElementById("screen-title"),
+      genre: document.getElementById("screen-genre"),
+      game: document.getElementById("screen-game")
+    };
 
-
-
-  function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-  }
-
-  function goToSelect() {
-    showScreen('screen-select');
-  }
-
-  function addMessage(html, cls) {
-    const area = document.getElementById('chat-area');
-    const div = document.createElement('div');
-    div.className = `msg ${cls}`;
-    div.innerHTML = html;
-    area.appendChild(div);
-    area.scrollTop = area.scrollHeight;
-  }
-
-  function updateHeader() {
-    document.getElementById('genre-display').textContent = `ジャンル：${state.genre}`;
-    document.getElementById('remain-display').textContent = state.isExtended ? `延長戦 (${Math.abs(state.remain)}回目)` : `残り ${state.remain}回`;
-  }
-
-  function resetGame(genre, secretWord) {
-    state.genre = genre;
-    state.secretWord = secretWord;
-    state.remain = 20;
-    state.history = [];
-    state.isExtended = false;
-    state.easyMode = document.getElementById('easy-mode-toggle').checked;
-    document.getElementById('chat-area').innerHTML = '';
-    updateHeader();
-    showScreen('screen-game');
-    addMessage(`お題が決まりました！質問や解答をそのまま送ってください。<br>（${state.easyMode ? '簡単モード：一言ヒントあり' : '通常モード：判定のみ'}）`, 'msg-sys');
-  }
-
-  function startPreset(genre) {
-    const list = WORD_LISTS[genre];
-    const word = list[Math.floor(Math.random() * list.length)];
-    resetGame(genre, word);
-  }
-
-  // Gemini API 呼び出し共通関数
-  async function callGemini(prompt, systemInstruction = '', jsonMode = false) {
-    const res = await fetch('/api/gemini', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, systemInstruction, jsonMode })
-    });
-    if (!res.ok) throw new Error('APIエラー: 通信状態を確認してください');
-    const data = await res.json();
-    return data.text;
-  }
-
-  async function startCustom() {
-    const customGenre = document.getElementById('custom-genre-input').value.trim();
-    if (!customGenre) { alert('ジャンルを入力してください'); return; }
-    try {
-      const prompt = `「${customGenre}」のジャンルから、クイズのお題となる具体的な名称を**1単語だけ**ランダムに出力してください。文章、説明、記号、カギ括弧は絶対に含めないでください。`;
-      const raw = await callGemini(prompt);
-      const word = raw.replace(/[\n\r「」『』"*#]/g, '').trim();
-      resetGame(customGenre, word);
-    } catch (e) {
-      alert(e.message);
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.add("hidden"));
+      screens[name].classList.remove("hidden");
     }
-  }
 
-  async function sendQuestion() {
-    if (state.isLoading) return;
-    const input = document.getElementById('question-input');
-    const text = input.value.trim();
-    if (!text) return;
+    function showToast(msg) {
+      const toast = document.getElementById("modal-toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
 
-    input.value = '';
-    addMessage(escapeHtml(text), 'msg-user');
-    state.isLoading = true;
-    document.getElementById('send-btn').disabled = true;
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
+    }
 
-    const systemPrompt = `
-あなたは逆アキネイター（20の扉）の出題者です。
-秘密のお題は「${state.secretWord}」（ジャンル：${state.genre}）です。
-
-【ルール】
-1. ユーザーの入力が「お題を当てる質問・解答」であり、表記ゆれ・略称・ひらがな/カタカナ/英語の違いがあっても実質的に「${state.secretWord}」を指している場合は、is_correctをtrueにし、answerを"正解！"にしてください。
-2. それ以外の質問には、お題に対して誠実に "はい" / "いいえ" / "部分的にそう" / "わからない" のいずれかで答えてください。
-3. ${state.easyMode ? 'easy_hintには、ネタバレしない程度の一言の補足（15文字〜25文字程度）を入れてください。' : 'easy_hintは必ず空文字 "" にしてください。ヒントや余計な文章は一切出さないでください。'}
-
-以下のJSON形式のみで出力してください：
-{
-  "answer": "はい" | "いいえ" | "部分的にそう" | "わからない" | "正解！",
-  "easy_hint": "",
-  "is_correct": false
-}`;
-
-    try {
-      const resText = await callGemini(text, systemPrompt, true);
-      const result = JSON.parse(resText);
-
-      let badgeClass = '';
-      if (result.answer === 'はい') badgeClass = 'badge-yes';
-      else if (result.answer === 'いいえ') badgeClass = 'badge-no';
-      else if (result.answer === '部分的にそう') badgeClass = 'badge-part';
-      else if (result.is_correct) badgeClass = 'badge-correct';
-
-      let aiHtml = `<span class="badge ${badgeClass}">${result.answer}</span>`;
-      if (state.easyMode && result.easy_hint && !result.is_correct) {
-        aiHtml += `<div class="hint-text">${escapeHtml(result.easy_hint)}</div>`;
+    function updateHeader() {
+      document.getElementById("display-genre").textContent = state.genre;
+      const badge = document.getElementById("remaining-badge");
+      if (state.isExtended) {
+        badge.innerHTML = `<span>延長戦 (${state.questionCount}回目)</span>`;
+        badge.className = "bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full text-xs font-black";
+      } else {
+        const remain = Math.max(0, state.maxQuestions - state.questionCount);
+        badge.innerHTML = `<span>残り</span><span id="display-remaining" class="text-sm">${remain}</span><span>回</span>`;
+        badge.className = remain <= 5
+          ? "bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1"
+          : "bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1";
       }
-      addMessage(aiHtml, 'msg-ai');
+    }
 
-      if (!state.isExtended) state.remain--;
-      else state.remain--; // 延長戦はマイナスで回数をカウント
+    function addSystemMessage(text) {
+      const area = document.getElementById("chat-area");
+      const div = document.createElement("div");
+      div.className = "flex justify-center animate-pop-in";
+      div.innerHTML = `<span class="bg-slate-800/10 text-slate-600 text-[11px] font-bold px-3.5 py-1.5 rounded-full text-center">${text}</span>`;
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function addUserBubble(text) {
+      const area = document.getElementById("chat-area");
+      const div = document.createElement("div");
+      div.className = "flex justify-start animate-pop-in";
+      div.innerHTML = `
+        <div class="max-w-[80%] bg-white text-slate-800 px-4 py-2.5 rounded-2xl rounded-tl-sm shadow-sm text-sm font-bold break-words">
+          ${escapeHtml(text)}
+        </div>
+      `;
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function addAiBubble(answer, hint = "", isCorrect = false) {
+      const area = document.getElementById("chat-area");
+      const div = document.createElement("div");
+      div.className = "flex justify-end animate-pop-in";
+
+      let badgeStyle = "bg-white text-slate-700";
+      if (isCorrect) badgeStyle = "bg-amber-300 text-rose-600 text-base";
+      else if (answer === "はい") badgeStyle = "bg-white text-emerald-600";
+      else if (answer === "いいえ") badgeStyle = "bg-white text-rose-600";
+      else if (answer === "部分的にそう") badgeStyle = "bg-white text-amber-600";
+
+      div.innerHTML = `
+        <div class="max-w-[80%] bg-[#8DE055] text-slate-900 px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm text-right break-words">
+          <span class="inline-block ${badgeStyle} px-2.5 py-0.5 rounded-lg font-black text-sm shadow-sm">${escapeHtml(answer)}</span>
+          ${hint ? `<div class="text-xs font-bold text-slate-800 mt-1.5 text-left">${escapeHtml(hint)}</div>` : ""}
+        </div>
+      `;
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function launchConfetti() {
+      const colors = ["#FF6B6B", "#FFE66D", "#4ECDC4", "#A78BFA", "#FB923C", "#F472B6"];
+      for (let i = 0; i < 60; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (2 + Math.random() * 2) + "s";
+        el.style.animationDelay = (Math.random() * 0.5) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4500);
+      }
+    }
+
+    function showResultModal(isWin) {
+      const modal = document.getElementById("modal-result");
+      const iconWrap = document.getElementById("result-icon-wrap");
+      const icon = document.getElementById("result-icon");
+      const title = document.getElementById("result-title");
+      const topic = document.getElementById("result-topic");
+      const stats = document.getElementById("result-stats");
+
+      topic.textContent = state.secretWord;
+      stats.textContent = `質問回数：${state.questionCount}回`;
+
+      if (isWin) {
+        iconWrap.className = "w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl shadow-inner";
+        icon.className = "fa-solid fa-trophy";
+        title.textContent = "🎉 大正解！";
+        launchConfetti();
+      } else {
+        iconWrap.className = "w-20 h-20 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center text-4xl shadow-inner";
+        icon.className = "fa-solid fa-lightbulb";
+        title.textContent = "答え合わせ";
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function startGame(genre, word) {
+      state.genre = genre;
+      state.secretWord = word;
+      state.questionCount = 0;
+      state.isExtended = false;
+      state.easyMode = document.getElementById("easy-mode-toggle").checked;
+      document.getElementById("chat-area").innerHTML = "";
       updateHeader();
-
-      if (result.is_correct) {
-        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-        openModal('🎉 大正解！！', '見事お題を当てました！', state.secretWord, [
-          { label: 'もう一度あそぶ', cls: 'btn', action: () => { closeModal(); showScreen('screen-select'); } }
-        ]);
-      } else if (!state.isExtended && state.remain <= 0) {
-        openModal('⏰ 20回終了！', '惜しい！まだ見つかっていません。どうしますか？', null, [
-          { label: 'そのまま続行する（延長戦）', cls: 'btn btn-sec', action: () => { state.isExtended = true; updateHeader(); closeModal(); } },
-          { label: '答えを見る', cls: 'btn', action: () => {
-              openModal('答え合わせ', '今回の秘密のお題は…', state.secretWord, [
-                { label: 'ジャンル選択へ戻る', cls: 'btn', action: () => { closeModal(); showScreen('screen-select'); } }
-              ]);
-            }
-          }
-        ]);
-      }
-    } catch (e) {
-      addMessage('通信または判定エラーが発生しました。もう一度お試しください。', 'msg-sys');
-    } finally {
-      state.isLoading = false;
-      document.getElementById('send-btn').disabled = false;
-      input.focus();
+      showScreen("game");
+      addSystemMessage(`お題が決まりました！（${state.easyMode ? "簡単モード：一言ヒントあり" : "通常モード：判定のみ"}）<br>答えが分かったらそのまま入力してね！`);
+      document.getElementById("user-input").focus();
     }
-  }
 
-  function openModal(title, desc, answer, buttons) {
-    document.getElementById('modal-title').textContent = title;
-    document.getElementById('modal-desc').textContent = desc;
-    const ansEl = document.getElementById('modal-answer');
-    if (answer) { ansEl.textContent = answer; ansEl.style.display = 'block'; }
-    else { ansEl.style.display = 'none'; }
+    async function callGemini(prompt, systemInstruction = "", maxTokens = 40) {
+      const res = await fetch("/api/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, systemInstruction, maxTokens })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+      }
+      return data.text;
+    }
 
-    const btnsEl = document.getElementById('modal-btns');
-    btnsEl.innerHTML = '';
-    buttons.forEach(b => {
-      const btn = document.createElement('button');
-      btn.className = b.cls;
-      btn.textContent = b.label;
-      btn.onclick = b.action;
-      btnsEl.appendChild(btn);
+    // イベント登録
+    document.getElementById("btn-to-genre").addEventListener("click", () => showScreen("genre"));
+    document.getElementById("btn-back-title").addEventListener("click", () => showScreen("title"));
+    document.getElementById("btn-game-home").addEventListener("click", () => showScreen("genre"));
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      document.getElementById("modal-result").classList.add("hidden");
+      showScreen("genre");
     });
-    document.getElementById('modal').classList.add('active');
-  }
 
-  function closeModal() { document.getElementById('modal').classList.remove('active'); }
-  function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-</script>
+    document.getElementById("btn-give-up").addEventListener("click", () => showResultModal(false));
+    document.getElementById("btn-limit-continue").addEventListener("click", () => {
+      state.isExtended = true;
+      updateHeader();
+      document.getElementById("modal-limit").classList.add("hidden");
+      addSystemMessage("延長戦スタート！回数無制限で続けられます");
+    });
+    document.getElementById("btn-limit-reveal").addEventListener("click", () => {
+      document.getElementById("modal-limit").classList.add("hidden");
+      showResultModal(false);
+    });
+
+    document.querySelectorAll(".genre-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const genre = btn.dataset.genre;
+        const list = PRESET_TOPICS[genre];
+        const word = list[Math.floor(Math.random() * list.length)];
+        startGame(genre, word);
+      });
+    });
+
+    document.getElementById("btn-start-custom").addEventListener("click", async () => {
+      const customGenre = document.getElementById("custom-genre-input").value.trim();
+      if (!customGenre) {
+        showToast("ジャンルを入力してね！");
+        return;
+      }
+      const btn = document.getElementById("btn-start-custom");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> お題を考え中...`;
+      try {
+        const prompt = `「${customGenre}」のジャンルからクイズのお題を具体的な1単語だけ出力。記号や説明は不要。`;
+        const raw = await callGemini(prompt, "", 20);
+        const word = raw.replace(/[\n\r「」『』"*#]/g, "").trim();
+        startGame(customGenre, word);
+      } catch (e) {
+        showToast(`エラー: ${e.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>このジャンルで開始！</span><i class="fa-solid fa-paper-plane text-xs"></i>`;
+      }
+    });
+
+    document.getElementById("chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (state.isLoading) return;
+      const input = document.getElementById("user-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      addUserBubble(text);
+      state.isLoading = true;
+      const typing = document.getElementById("typing-indicator");
+      const sendBtn = document.getElementById("btn-send");
+      typing.classList.remove("hidden");
+      sendBtn.disabled = true;
+
+      const systemInstruction = state.easyMode
+        ? `逆アキネイターの出題者。秘密のお題は「${state.secretWord}」(ジャンル:${state.genre})。表記ゆれ・略称・ひらがな/カタカナ違いでも実質的に正解なら「正解！」とだけ返す。それ以外の質問は「判定|一言ヒント(15文字以内)」の形式のみで返す。判定は「はい」「いいえ」「部分的にそう」「わからない」のどれか。`
+        : `逆アキネイターの出題者。秘密のお題は「${state.secretWord}」(ジャンル:${state.genre})。表記ゆれ・略称・ひらがな/カタカナ違いでも実質的に正解なら「正解！」とだけ返す。それ以外の質問には「はい」「いいえ」「部分的にそう」「わからない」のどれか1つだけを返す。余計な文字やヒントは禁止。`;
+
+      try {
+        const raw = await callGemini(text, systemInstruction, state.easyMode ? 50 : 15);
+        let answer = raw;
+        let hint = "";
+        let isCorrect = false;
+
+        if (raw.includes("正解")) {
+          answer = "正解！";
+          isCorrect = true;
+        } else if (state.easyMode && raw.includes("|")) {
+          const parts = raw.split("|");
+          answer = parts[0].trim();
+          hint = parts.slice(1).join(" ").trim();
+        }
+
+        typing.classList.add("hidden");
+        addAiBubble(answer, hint, isCorrect);
+
+        state.questionCount++;
+        updateHeader();
+
+        if (isCorrect) {
+          setTimeout(() => showResultModal(true), 400);
+        } else if (!state.isExtended && state.questionCount >= state.maxQuestions) {
+          setTimeout(() => document.getElementById("modal-limit").classList.remove("hidden"), 400);
+        }
+      } catch (err) {
+        typing.classList.add("hidden");
+        addSystemMessage(`エラー詳細: ${escapeHtml(err.message)}`);
+      } finally {
+        state.isLoading = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    });
+  </script>
 </body>
 </html>

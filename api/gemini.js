@@ -9,26 +9,29 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { prompt, systemInstruction, jsonMode } = req.body;
+    const { prompt, systemInstruction, maxTokens } = req.body;
 
     const body = {
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7 }
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: maxTokens || 40
+      }
     };
 
     if (systemInstruction) {
       body.systemInstruction = { parts: [{ text: systemInstruction }] };
     }
-    if (jsonMode) {
-      body.generationConfig.responseMimeType = 'application/json';
-    }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+
+    const start = Date.now();
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
+    console.log(`Gemini API latency: ${Date.now() - start}ms`);
 
     if (!response.ok) {
       const errText = await response.text();
@@ -37,7 +40,7 @@ export default async function handler(req, res) {
 
     const data = await response.json();
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-    return res.status(200).json({ text });
+    return res.status(200).json({ text: text.trim() });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
