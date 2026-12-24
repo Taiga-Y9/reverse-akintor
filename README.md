@@ -3,7 +3,7 @@
 AIが思い浮かべた「秘密のお題」を、20回の質問以内に当てるWebゲームです。  
 ポップで親しみやすいモバイルファーストUIと、テンポよく遊べるレスポンシブなチャット体験を目指して制作しました。
 
-![Demo Screenshot]<img width="563" height="856" alt="image" src="https://github.com/user-attachments/assets/8326b459-ab0e-49c9-a63f-b72e44522695" />
+<img width="545" height="847" alt="image" src="https://github.com/user-attachments/assets/18221b15-2776-4191-a405-ea3a089278d9" />
 
 ##  公開URL
 https://reverse-akinator-p.vercel.app/
