@@ -4,9 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>逆アキネイター | AIが思い浮かべたお題を当てよう！</title>
+  <!-- OGP / SNSシェア用 -->
+  <meta name="description" content="AIが思い浮かべた秘密のお題を20回の質問以内に当てよう！称号・チャレンジ機能付きのポップな逆アキネイター。">
+  <meta property="og:title" content="逆アキネイター | AIの頭の中を当ててみよう！">
+  <meta property="og:description" content="20回の質問でAIの秘密のお題を見破れ！12種類の称号コンプリートを目指そう。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://reverse-akinator.vercel.app/">
+  <meta name="twitter:card" content="summary">
+  <!-- ファビコン（絵文字SVG） -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: M PLUS Rounded 1c（ポップで丸みのある日本語フォント） -->
+  <!-- Google Fonts: M PLUS Rounded 1c -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -18,8 +27,6 @@
       background: linear-gradient(135deg, #FFF5E4 0%, #E0F4FF 50%, #F3E8FF 100%);
       min-height: 100vh;
     }
-
-    /* ポップな立体ボタン */
     .btn-pop {
       transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
@@ -27,62 +34,46 @@
       transform: translateY(3px);
       box-shadow: 0 1px 0 rgba(0,0,0,0.15) !important;
     }
-
-    /* タイトルのふわふわアニメーション */
     @keyframes float {
       0%, 100% { transform: translateY(0px) rotate(-1deg); }
       50% { transform: translateY(-8px) rotate(1deg); }
     }
-    .animate-float {
-      animation: float 3.5s ease-in-out infinite;
-    }
-
-    /* 吹き出しのポップインアニメーション */
+    .animate-float { animation: float 3.5s ease-in-out infinite; }
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.85) translateY(8px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .animate-pop-in {
-      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-5px); }
     }
-
-    /* チャット欄のスクロールバーをすっきりさせる */
-    .chat-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .chat-scroll::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .chat-scroll::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.15);
-      border-radius: 9999px;
-    }
-
-    /* 紙吹雪アニメーション */
+    .dot-1 { animation: bounceDot 1.2s infinite ease-in-out 0s; }
+    .dot-2 { animation: bounceDot 1.2s infinite ease-in-out 0.15s; }
+    .dot-3 { animation: bounceDot 1.2s infinite ease-in-out 0.3s; }
+    .chat-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.15); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes confettiFall {
       0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
       100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
     .confetti-piece {
-      position: fixed;
-      top: -20px;
-      width: 10px;
-      height: 14px;
-      z-index: 100;
-      pointer-events: none;
-      animation: confettiFall linear forwards;
+      position: fixed; top: -20px; width: 10px; height: 14px;
+      z-index: 100; pointer-events: none; animation: confettiFall linear forwards;
     }
   </style>
 </head>
 <body class="flex items-center justify-center p-2 sm:p-4 text-slate-800">
 
-  <!-- アプリ全体のコンテナ -->
   <div id="app-container" class="relative w-full max-w-md h-[92vh] sm:h-[850px] max-h-[900px] bg-white/95 backdrop-blur-sm rounded-[2rem] shadow-2xl border-4 border-white overflow-hidden flex flex-col">
 
     <!-- ==================== 1. タイトル画面 ==================== -->
     <section id="screen-title" class="flex-1 flex flex-col justify-between items-center p-6 sm:p-8 bg-gradient-to-b from-sky-100 via-white to-amber-50">
-      <div class="w-full flex flex-col items-center mt-8 sm:mt-12">
-        <div class="inline-flex items-center gap-2 bg-white px-4 py-1.5 rounded-full shadow-sm border border-amber-200 mb-6">
+      <div class="w-full flex flex-col items-center mt-6 sm:mt-10">
+        <div class="inline-flex items-center gap-2 bg-white px-4 py-1.5 rounded-full shadow-sm border border-amber-200 mb-5">
           <i class="fa-solid fa-sparkles text-amber-400"></i>
           <span class="text-xs sm:text-sm font-bold text-amber-600 tracking-wide">AIの頭の中を当ててみよう！</span>
         </div>
@@ -96,7 +87,7 @@
           </p>
         </div>
 
-        <div class="mt-10 relative">
+        <div class="mt-8 relative">
           <div class="w-28 h-28 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 flex items-center justify-center shadow-lg border-4 border-white">
             <i class="fa-solid fa-robot text-white text-5xl"></i>
           </div>
@@ -104,16 +95,73 @@
             当てれるかな？
           </div>
         </div>
+
+        <!-- ミニ戦績サマリー -->
+        <div class="mt-6 flex gap-3 w-full max-w-xs">
+          <div class="flex-1 bg-white/90 rounded-2xl py-2 px-3 text-center shadow-sm border border-sky-100">
+            <div class="text-[10px] font-bold text-slate-400">クリア数</div>
+            <div id="home-wins" class="text-lg font-black text-sky-600">0回</div>
+          </div>
+          <div class="flex-1 bg-white/90 rounded-2xl py-2 px-3 text-center shadow-sm border border-amber-100">
+            <div class="text-[10px] font-bold text-slate-400">ベスト記録</div>
+            <div id="home-best" class="text-lg font-black text-amber-500">-</div>
+          </div>
+          <div class="flex-1 bg-white/90 rounded-2xl py-2 px-3 text-center shadow-sm border border-violet-100">
+            <div class="text-[10px] font-bold text-slate-400">称号</div>
+            <div id="home-ach" class="text-lg font-black text-violet-600">0/12</div>
+          </div>
+        </div>
       </div>
 
-      <div class="w-full mb-4 sm:mb-8">
-        <button id="btn-to-genre" class="btn-pop w-full py-4 sm:py-5 rounded-3xl bg-gradient-to-r from-rose-500 to-orange-400 text-white font-black text-2xl tracking-wider shadow-[0_6px_0_#be123c] hover:brightness-105 cursor-pointer flex items-center justify-center gap-3">
-          <i class="fa-solid fa-play text-xl"></i>
-          開始
+      <div class="w-full mb-2 sm:mb-4 space-y-3">
+        <button id="btn-to-genre" class="btn-pop w-full py-4 rounded-3xl bg-gradient-to-r from-rose-500 to-orange-400 text-white font-black text-2xl tracking-wider shadow-[0_6px_0_#be123c] hover:brightness-105 cursor-pointer flex items-center justify-center gap-3">
+          <i class="fa-solid fa-play text-xl"></i> 開始
         </button>
-        <p class="text-center text-xs text-slate-400 mt-4 font-medium">
-          Powered by Gemini API
-        </p>
+        <button id="btn-to-ach" class="btn-pop w-full py-3 rounded-2xl bg-white border-2 border-amber-300 text-amber-700 font-black text-sm shadow-[0_4px_0_#fcd34d] hover:bg-amber-50 cursor-pointer flex items-center justify-center gap-2">
+          <i class="fa-solid fa-trophy text-amber-500"></i> 称号・きろくを見る
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 1.5 称号・チャレンジ画面 ==================== -->
+    <section id="screen-ach" class="hidden flex-1 flex flex-col bg-slate-50 overflow-hidden">
+      <div class="bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between shadow-sm z-10">
+        <button id="btn-ach-back" class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition cursor-pointer">
+          <i class="fa-solid fa-arrow-left text-lg"></i>
+        </button>
+        <h2 class="font-black text-lg text-slate-700 flex items-center gap-2">
+          <i class="fa-solid fa-trophy text-amber-400"></i> 称号・きろく
+        </h2>
+        <div class="w-9"></div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto chat-scroll p-4 space-y-4">
+        <!-- 達成度バー -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-100">
+          <div class="flex justify-between items-center text-xs font-black text-slate-600 mb-2">
+            <span>コンプリート進捗</span>
+            <span id="ach-progress-text" class="text-amber-600">0 / 12 (0%)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="ach-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-rose-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 称号リスト -->
+        <div>
+          <p class="text-xs font-bold text-slate-400 mb-2 px-1">🏅 チャレンジ＆称号一覧</p>
+          <div id="ach-list" class="grid grid-cols-1 gap-2.5"></div>
+        </div>
+
+        <!-- 最近当てたお題 -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <p class="text-xs font-bold text-slate-400 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left"></i> 最近当てたお題
+          </p>
+          <div id="recent-list" class="flex flex-wrap gap-1.5">
+            <span class="text-xs text-slate-400">まだ記録がありません</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -163,20 +211,16 @@
 
             <div class="grid grid-cols-2 gap-2.5">
               <button data-genre="食べ物" class="genre-btn btn-pop p-3.5 rounded-2xl bg-white border-2 border-amber-200 hover:border-amber-400 text-slate-700 font-bold shadow-[0_3px_0_#fde68a] flex flex-col items-center gap-1.5 cursor-pointer">
-                <span class="text-2xl">🍔</span>
-                <span class="text-sm">食べ物</span>
+                <span class="text-2xl">🍔</span><span class="text-sm">食べ物</span>
               </button>
               <button data-genre="動物" class="genre-btn btn-pop p-3.5 rounded-2xl bg-white border-2 border-emerald-200 hover:border-emerald-400 text-slate-700 font-bold shadow-[0_3px_0_#a7f3d0] flex flex-col items-center gap-1.5 cursor-pointer">
-                <span class="text-2xl">🦁</span>
-                <span class="text-sm">動物</span>
+                <span class="text-2xl">🦁</span><span class="text-sm">動物</span>
               </button>
               <button data-genre="日用品・家電" class="genre-btn btn-pop p-3.5 rounded-2xl bg-white border-2 border-sky-200 hover:border-sky-400 text-slate-700 font-bold shadow-[0_3px_0_#bae6fd] flex flex-col items-center gap-1.5 cursor-pointer">
-                <span class="text-2xl">🏠</span>
-                <span class="text-sm">日用品・家電</span>
+                <span class="text-2xl">🏠</span><span class="text-sm">日用品・家電</span>
               </button>
               <button data-genre="ゲーム・エンタメ" class="genre-btn btn-pop p-3.5 rounded-2xl bg-white border-2 border-rose-200 hover:border-rose-400 text-slate-700 font-bold shadow-[0_3px_0_#fecdd3] flex flex-col items-center gap-1.5 cursor-pointer">
-                <span class="text-2xl">🎮</span>
-                <span class="text-sm">ゲーム・エンタメ</span>
+                <span class="text-2xl">🎮</span><span class="text-sm">ゲーム・エンタメ</span>
               </button>
             </div>
           </div>
@@ -193,15 +237,13 @@
           <label for="custom-genre-input" class="text-sm font-black text-indigo-700 flex items-center gap-1.5">
             <i class="fa-solid fa-wand-magic-sparkles"></i> 自由ジャンル指定モード
           </label>
-          <input id="custom-genre-input" type="text" placeholder="例：APEX、ジブリ映画、戦国武将..." class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-indigo-400 focus:bg-white focus:outline-none text-sm font-bold transition">
-
+          <input id="custom-genre-input" type="text" maxlength="25" placeholder="例：ジブリ映画、戦国武将..." class="w-full px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-indigo-400 focus:bg-white focus:outline-none text-sm font-bold transition">
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-start gap-2">
             <i class="fa-solid fa-circle-info text-amber-500 mt-0.5 text-xs"></i>
             <p class="text-[11px] leading-relaxed text-amber-800 font-medium">
-              ※自由ジャンル指定では、お題の選定をAIに任せるため、途中でAIがお題を忘れたりブレたりする可能性があります。
+              ※自由ジャンルではAIがお題の単語を決めるため、ごく稀に判定がブレる場合があります（25文字以内）。
             </p>
           </div>
-
           <button id="btn-start-custom" class="btn-pop w-full py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-sm shadow-[0_4px_0_#4338ca] cursor-pointer flex items-center justify-center gap-2">
             <span>このジャンルで開始！</span>
             <i class="fa-solid fa-paper-plane text-xs"></i>
@@ -210,11 +252,11 @@
       </div>
     </section>
 
-    <!-- ==================== 3. ゲーム画面（LINE風チャットUI） ==================== -->
+    <!-- ==================== 3. ゲーム画面 ==================== -->
     <section id="screen-game" class="hidden flex-1 flex flex-col bg-[#7494C0]/20 overflow-hidden relative">
       <header class="bg-white/95 backdrop-blur px-3 py-2.5 border-b border-slate-200 shadow-sm flex items-center justify-between z-10 gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <button id="btn-game-home" title="タイトルに戻る" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition cursor-pointer flex-shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <button id="btn-game-home" title="ジャンルに戻る" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-100 transition cursor-pointer flex-shrink-0">
             <i class="fa-solid fa-house text-sm"></i>
           </button>
           <div class="min-w-0">
@@ -224,31 +266,49 @@
         </div>
 
         <div class="flex items-center gap-1.5 flex-shrink-0">
+          <!-- 1ゲーム1回のお助けヒント -->
+          <button id="btn-one-hint" title="お助けヒント（1回のみ）" class="bg-amber-100 hover:bg-amber-200 disabled:opacity-40 disabled:cursor-not-allowed text-amber-700 px-2.5 py-1.5 rounded-full text-[11px] font-black transition cursor-pointer flex items-center gap-1">
+            <i class="fa-solid fa-lightbulb"></i><span>ヒント</span>
+          </button>
+          <!-- 残り質問回数バッジ -->
           <div id="remaining-badge" class="bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1">
-            <span>残り</span>
-            <span id="display-remaining" class="text-sm">20</span>
-            <span>回</span>
+            <span>残り</span><span id="display-remaining" class="text-sm">20</span><span>回</span>
           </div>
           <button id="btn-give-up" class="bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer">
-            答えを見る
+            答え
           </button>
         </div>
       </header>
 
-      <main id="chat-area" class="flex-1 overflow-y-auto chat-scroll p-3 sm:p-4 space-y-4"></main>
+      <main id="chat-area" class="flex-1 overflow-y-auto chat-scroll p-3 sm:p-4 space-y-3.5"></main>
 
-      <!-- AI思考中インジケーター -->
+      <!-- AI思考中インジケーター（ドットバウンス＋文字切り替え） -->
       <div id="typing-indicator" class="hidden px-4 pb-2 flex justify-end">
         <div class="bg-white px-4 py-2 rounded-2xl rounded-tr-sm shadow-sm flex items-center gap-2 text-xs font-bold text-slate-500">
-          <i class="fa-solid fa-circle-notch fa-spin text-sky-500"></i>
-          AIが考え中...
+          <div class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 dot-1"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 dot-2"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 dot-3"></span>
+          </div>
+          <span id="typing-text">AIが考え中...</span>
         </div>
       </div>
 
-      <footer class="bg-white border-t border-slate-200 p-3 z-10">
+      <!-- 下部：クイック質問＋入力エリア -->
+      <footer class="bg-white border-t border-slate-200 p-2.5 space-y-2 z-10">
+        <!-- ワンタップ質問チップ -->
+        <div id="quick-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" class="quick-chip shrink-0 px-3 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 text-[11px] font-bold transition cursor-pointer">それは食べ物？</button>
+          <button type="button" class="quick-chip shrink-0 px-3 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 text-[11px] font-bold transition cursor-pointer">生き物ですか？</button>
+          <button type="button" class="quick-chip shrink-0 px-3 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 text-[11px] font-bold transition cursor-pointer">家の中にありますか？</button>
+          <button type="button" class="quick-chip shrink-0 px-3 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 text-[11px] font-bold transition cursor-pointer">電気を使いますか？</button>
+          <button type="button" class="quick-chip shrink-0 px-3 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 text-[11px] font-bold transition cursor-pointer">日本発祥ですか？</button>
+          <button type="button" class="quick-chip shrink-0 px-3 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 text-[11px] font-bold transition cursor-pointer">人より大きいですか？</button>
+        </div>
+
         <form id="chat-form" class="flex items-center gap-2">
-          <input id="user-input" type="text" autocomplete="off" placeholder="例：食べられますか？ / カレーですか？" class="flex-1 px-4 py-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white focus:outline-none text-sm font-bold transition">
-          <button id="btn-send" type="submit" class="btn-pop px-4 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm shadow-[0_3px_0_#0369a1] cursor-pointer flex items-center justify-center flex-shrink-0">
+          <input id="user-input" type="text" maxlength="100" autocomplete="off" placeholder="例：食べられますか？ / カレーですか？" class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white focus:outline-none text-sm font-bold transition">
+          <button id="btn-send" type="submit" class="btn-pop px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm shadow-[0_3px_0_#0369a1] cursor-pointer flex items-center justify-center flex-shrink-0">
             <i class="fa-solid fa-paper-plane"></i>
           </button>
         </form>
@@ -262,42 +322,53 @@
           <i class="fa-solid fa-hourglass-end"></i>
         </div>
         <h3 class="text-xl font-black text-slate-800">20回の質問が終了しました！</h3>
-        <p class="text-sm font-medium text-slate-500">
-          ここで答えを見ますか？<br>それとも回数制限なしでこのまま続けますか？
-        </p>
+        <p class="text-sm font-medium text-slate-500">ここで答えを見ますか？<br>それとも回数制限なしでこのまま続けますか？</p>
         <div class="space-y-2.5 pt-2">
-          <button id="btn-limit-continue" class="btn-pop w-full py-3 rounded-2xl bg-sky-500 text-white font-black text-sm shadow-[0_4px_0_#0369a1] cursor-pointer">
-            そのまま続行する（追加質問）
-          </button>
-          <button id="btn-limit-reveal" class="btn-pop w-full py-3 rounded-2xl bg-rose-500 text-white font-black text-sm shadow-[0_4px_0_#be123c] cursor-pointer">
-            答えを見る
-          </button>
+          <button id="btn-limit-continue" class="btn-pop w-full py-3 rounded-2xl bg-sky-500 text-white font-black text-sm shadow-[0_4px_0_#0369a1] cursor-pointer">そのまま続行する（延長戦）</button>
+          <button id="btn-limit-reveal" class="btn-pop w-full py-3 rounded-2xl bg-rose-500 text-white font-black text-sm shadow-[0_4px_0_#be123c] cursor-pointer">答えを見る</button>
         </div>
       </div>
     </div>
 
     <!-- ==================== モーダル：クリア / 結果発表 ==================== -->
     <div id="modal-result" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-5">
-      <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border-4 border-white text-center space-y-4 animate-pop-in">
-        <div id="result-icon-wrap" class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl shadow-inner">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border-4 border-white text-center space-y-3.5 animate-pop-in max-h-[90vh] overflow-y-auto chat-scroll">
+        <div id="result-icon-wrap" class="w-16 h-16 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-3xl shadow-inner">
           <i id="result-icon" class="fa-solid fa-trophy"></i>
         </div>
         <h3 id="result-title" class="text-2xl font-black text-slate-800">大正解！</h3>
-        <div class="bg-slate-50 rounded-2xl p-4 border-2 border-dashed border-slate-200">
+        <div class="bg-slate-50 rounded-2xl p-3.5 border-2 border-dashed border-slate-200">
           <div class="text-xs font-bold text-slate-400 mb-1">秘密のお題は…</div>
-          <div id="result-topic" class="text-3xl font-black text-rose-500 tracking-wide">カレーライス</div>
+          <div id="result-topic" class="text-2xl font-black text-rose-500 tracking-wide">カレーライス</div>
         </div>
         <p id="result-stats" class="text-sm font-bold text-slate-500">質問回数：5回</p>
-        <div class="pt-2">
-          <button id="btn-play-again" class="btn-pop w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-white font-black text-base shadow-[0_4px_0_#047857] cursor-pointer flex items-center justify-center gap-2">
-            <i class="fa-solid fa-rotate-right"></i> もう一度遊ぶ
+
+        <!-- 新規獲得した称号 -->
+        <div id="result-new-ach" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3 text-left space-y-1.5">
+          <div class="text-[11px] font-black text-amber-700 flex items-center gap-1">
+            <i class="fa-solid fa-crown"></i> 新しい称号を獲得！
+          </div>
+          <div id="result-new-ach-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- SNSシェア＆コピー -->
+        <div id="result-share-row" class="hidden flex gap-2 pt-1">
+          <button id="btn-share-x" class="btn-pop flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs shadow-[0_3px_0_#020617] cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-brands fa-x-twitter"></i> シェア
+          </button>
+          <button id="btn-share-copy" class="btn-pop flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs shadow-[0_3px_0_#cbd5e1] cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-regular fa-copy"></i> コピー
           </button>
         </div>
+
+        <button id="btn-play-again" class="btn-pop w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-white font-black text-base shadow-[0_4px_0_#047857] cursor-pointer flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-right"></i> もう一度遊ぶ
+        </button>
       </div>
     </div>
 
-    <!-- カスタムアラート -->
-    <div id="modal-toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg animate-pop-in whitespace-nowrap">
+    <!-- カスタムトースト -->
+    <div id="modal-toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg animate-pop-in whitespace-nowrap max-w-[92%] truncate">
       メッセージ
     </div>
 
@@ -305,63 +376,131 @@
 
   <script>
     const PRESET_TOPICS = {
-      "食べ物": [
-        "カレーライス", "ラーメン", "お寿司", "たこ焼き", "オムライス",
-        "ハンバーグ", "餃子", "フライドポテト", "ピザ", "おにぎり",
-        "味噌汁", "ショートケーキ", "プリン", "アイスクリーム", "リンゴ",
-        "バナナ", "スイカ", "納豆", "チョコレート", "パンケーキ",
-        "唐揚げ", "うどん", "焼き肉", "メロンパン", "ポップコーン"
-      ],
-      "動物": [
-        "ライオン", "ペンギン", "イルカ", "パンダ", "ゾウ",
-        "キリン", "柴犬", "猫", "コアラ", "カンガルー",
-        "カブトムシ", "カエル", "フクロウ", "ウサギ", "ハムスター",
-        "サメ", "クジラ", "フラミンゴ", "ゴリラ", "ワニ",
-        "リス", "カメ", "ハリネズミ", "チンパンジー", "ホッキョクグマ"
-      ],
-      "日用品・家電": [
-        "冷蔵庫", "洗濯機", "電子レンジ", "掃除機", "エアコン",
-        "スマートフォン", "ドライヤー", "炊飯器", "歯ブラシ", "傘",
-        "ハサミ", "ボールペン", "目覚まし時計", "鏡", "タオル",
-        "トースター", "扇風機", "イヤホン", "リモコン", "ホッチキス",
-        "体温計", "マグカップ", "充電器", "スリッパ", "加湿器"
-      ],
-      "ゲーム・エンタメ": [
-        "マリオ", "ピカチュウ", "マインクラフト", "トランプ", "チェス",
-        "オセロ", "将棋", "ルービックキューブ", "UNO", "カラオケ",
-        "ピアノ", "ギター", "テニス", "サッカー", "野球",
-        "バスケットボール", "ジェットコースター", "観覧車", "花火", "漫画",
-        "映画館", "YouTube", "Nintendo Switch", "テトリス", "クレーンゲーム"
-      ]
+      "食べ物": ["カレーライス","ラーメン","お寿司","たこ焼き","オムライス","ハンバーグ","餃子","フライドポテト","ピザ","おにぎり","味噌汁","ショートケーキ","プリン","アイスクリーム","リンゴ","バナナ","スイカ","納豆","チョコレート","パンケーキ","唐揚げ","うどん","焼き肉","メロンパン","ポップコーン"],
+      "動物": ["ライオン","ペンギン","イルカ","パンダ","ゾウ","キリン","柴犬","猫","コアラ","カンガルー","カブトムシ","カエル","フクロウ","ウサギ","ハムスター","サメ","クジラ","フラミンゴ","ゴリラ","ワニ","リス","カメ","ハリネズミ","チンパンジー","ホッキョクグマ"],
+      "日用品・家電": ["冷蔵庫","洗濯機","電子レンジ","掃除機","エアコン","スマートフォン","ドライヤー","炊飯器","歯ブラシ","傘","ハサミ","ボールペン","目覚まし時計","鏡","タオル","トースター","扇風機","イヤホン","リモコン","ホッチキス","体温計","マグカップ","充電器","スリッパ","加湿器"],
+      "ゲーム・エンタメ": ["マリオ","ピカチュウ","マインクラフト","トランプ","チェス","オセロ","将棋","ルービックキューブ","UNO","カラオケ","ピアノ","ギター","テニス","サッカー","野球","バスケットボール","ジェットコースター","観覧車","花火","漫画","映画館","YouTube","Nintendo Switch","テトリス","クレーンゲーム"]
     };
     PRESET_TOPICS["神羅万象"] = Object.values(PRESET_TOPICS).flat();
 
+    // 称号・チャレンジ定義（全12種）
+    const ACHIEVEMENTS = [
+      { id: "first_win", icon: "🌱", title: "はじめの一歩", desc: "初めてお題を正解する" },
+      { id: "under_10", icon: "🕵️", title: "名探偵", desc: "10回以内の質問で正解する" },
+      { id: "under_5", icon: "⚡", title: "神の直感", desc: "5回以内の質問で正解する" },
+      { id: "yes_3", icon: "🔥", title: "ウイニングラン", desc: "「はい」を3連続で引き出す" },
+      { id: "yes_5", icon: "👑", title: "イエスマン製造機", desc: "「はい」を5連続で引き出す" },
+      { id: "stoic", icon: "🗿", title: "ストイック", desc: "ヒントなし＆お助け未使用で正解する" },
+      { id: "custom_win", icon: "🤖", title: "未知への挑戦", desc: "自由ジャンル（お題AI）で正解する" },
+      { id: "extended_win", icon: "💪", title: "粘り勝ち", desc: "20回を超えて延長戦で正解する" },
+      { id: "food_win", icon: "🍔", title: "グルメマスター", desc: "「食べ物」ジャンルで正解する" },
+      { id: "animal_win", icon: "🦁", title: "動物博士", desc: "「動物」ジャンルで正解する" },
+      { id: "all_win", icon: "🌌", title: "すべてを知る者", desc: "「神羅万象」ジャンルで正解する" },
+      { id: "wins_5", icon: "🏆", title: "アキネイター名人", desc: "通算5回クリアする" }
+    ];
+
+    const STORAGE_KEY = "reverse_akinator_save_v1";
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { wins: 0, best: null, unlocked: [], recent: [] };
+    }
+    function writeSave(data) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+    }
+    let saveData = loadSave();
+
     let state = {
       genre: "",
+      isCustom: false,
       secretWord: "",
       questionCount: 0,
       maxQuestions: 20,
       isExtended: false,
       easyMode: false,
-      isLoading: false
+      hintUsed: false,
+      yesStreak: 0,
+      isLoading: false,
+      sessionNewAch: []
     };
 
     const screens = {
       title: document.getElementById("screen-title"),
+      ach: document.getElementById("screen-ach"),
       genre: document.getElementById("screen-genre"),
       game: document.getElementById("screen-game")
     };
 
+    let typingTimer = null;
+
     function showScreen(name) {
       Object.values(screens).forEach(s => s.classList.add("hidden"));
       screens[name].classList.remove("hidden");
+      if (name === "title") updateHomeSummary();
+      if (name === "ach") renderAchievementsScreen();
+    }
+
+    function updateHomeSummary() {
+      document.getElementById("home-wins").textContent = `${saveData.wins}回`;
+      document.getElementById("home-best").textContent = saveData.best ? `${saveData.best}回` : "-";
+      document.getElementById("home-ach").textContent = `${saveData.unlocked.length}/${ACHIEVEMENTS.length}`;
+    }
+
+    function renderAchievementsScreen() {
+      const total = ACHIEVEMENTS.length;
+      const done = saveData.unlocked.length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("ach-progress-text").textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById("ach-progress-bar").style.width = `${pct}%`;
+
+      const listEl = document.getElementById("ach-list");
+      listEl.innerHTML = ACHIEVEMENTS.map(a => {
+        const isUnlocked = saveData.unlocked.includes(a.id);
+        return `
+          <div class="flex items-center gap-3 p-3 rounded-2xl border-2 ${isUnlocked ? "bg-white border-amber-200 shadow-sm" : "bg-slate-100/80 border-slate-200 opacity-70"}">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl ${isUnlocked ? "bg-amber-100" : "bg-slate-200 grayscale"}">
+              ${a.icon}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-black text-sm ${isUnlocked ? "text-slate-800" : "text-slate-500"}">${a.title}</div>
+              <div class="text-[11px] font-medium text-slate-500">${a.desc}</div>
+            </div>
+            <div class="text-xs font-black ${isUnlocked ? "text-emerald-500" : "text-slate-400"}">
+              ${isUnlocked ? '<i class="fa-solid fa-circle-check text-lg"></i>' : '<i class="fa-solid fa-lock"></i>'}
+            </div>
+          </div>`;
+      }).join("");
+
+      const recentEl = document.getElementById("recent-list");
+      if (saveData.recent.length === 0) {
+        recentEl.innerHTML = `<span class="text-xs text-slate-400">まだ記録がありません</span>`;
+      } else {
+        recentEl.innerHTML = saveData.recent.map(r =>
+          `<span class="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-100 text-sky-700 text-[11px] font-bold">${escapeHtml(r)}</span>`
+        ).join("");
+      }
+    }
+
+    function unlockAchievement(id, showToastNow = false) {
+      if (saveData.unlocked.includes(id)) return false;
+      const ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (!ach) return false;
+      saveData.unlocked.push(id);
+      state.sessionNewAch.push(ach);
+      writeSave(saveData);
+      if (showToastNow) {
+        showToast(`🏆 称号獲得！「${ach.title}」`);
+      }
+      return true;
     }
 
     function showToast(msg) {
       const toast = document.getElementById("modal-toast");
       toast.textContent = msg;
       toast.classList.remove("hidden");
-      setTimeout(() => toast.classList.add("hidden"), 2500);
+      setTimeout(() => toast.classList.add("hidden"), 2600);
     }
 
     function escapeHtml(s) {
@@ -372,22 +511,43 @@
       document.getElementById("display-genre").textContent = state.genre;
       const badge = document.getElementById("remaining-badge");
       if (state.isExtended) {
-        badge.innerHTML = `<span>延長戦 (${state.questionCount}回目)</span>`;
-        badge.className = "bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full text-xs font-black";
+        badge.innerHTML = `<span>延長(${state.questionCount}回)</span>`;
+        badge.className = "bg-amber-100 text-amber-700 border border-amber-200 px-2 py-1 rounded-full text-[11px] font-black";
       } else {
         const remain = Math.max(0, state.maxQuestions - state.questionCount);
-        badge.innerHTML = `<span>残り</span><span id="display-remaining" class="text-sm">${remain}</span><span>回</span>`;
+        badge.innerHTML = `<span>残</span><span id="display-remaining" class="text-sm">${remain}</span>`;
         badge.className = remain <= 5
-          ? "bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1"
-          : "bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-1";
+          ? "bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-0.5"
+          : "bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full text-xs font-black flex items-center gap-0.5";
       }
+      document.getElementById("btn-one-hint").disabled = state.hintUsed;
     }
 
-    function addSystemMessage(text) {
+    function addSystemMessage(html) {
       const area = document.getElementById("chat-area");
       const div = document.createElement("div");
       div.className = "flex justify-center animate-pop-in";
-      div.innerHTML = `<span class="bg-slate-800/10 text-slate-600 text-[11px] font-bold px-3.5 py-1.5 rounded-full text-center">${text}</span>`;
+      div.innerHTML = `<span class="bg-slate-800/10 text-slate-600 text-[11px] font-bold px-3.5 py-1.5 rounded-full text-center">${html}</span>`;
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function addRetryMessage(errMsg, retryText) {
+      const area = document.getElementById("chat-area");
+      const div = document.createElement("div");
+      div.className = "flex justify-center animate-pop-in";
+      const btn = document.createElement("button");
+      btn.className = "mt-1.5 px-3 py-1 rounded-full bg-rose-500 text-white text-[11px] font-bold cursor-pointer";
+      btn.textContent = "この質問を再試行";
+      btn.onclick = () => {
+        div.remove();
+        submitQuestion(retryText, true);
+      };
+      const wrap = document.createElement("div");
+      wrap.className = "bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold px-3.5 py-2 rounded-2xl text-center";
+      wrap.innerHTML = `<div>通信エラー: ${escapeHtml(errMsg)}</div>`;
+      wrap.appendChild(btn);
+      div.appendChild(wrap);
       area.appendChild(div);
       area.scrollTop = area.scrollHeight;
     }
@@ -396,11 +556,7 @@
       const area = document.getElementById("chat-area");
       const div = document.createElement("div");
       div.className = "flex justify-start animate-pop-in";
-      div.innerHTML = `
-        <div class="max-w-[80%] bg-white text-slate-800 px-4 py-2.5 rounded-2xl rounded-tl-sm shadow-sm text-sm font-bold break-words">
-          ${escapeHtml(text)}
-        </div>
-      `;
+      div.innerHTML = `<div class="max-w-[80%] bg-white text-slate-800 px-4 py-2.5 rounded-2xl rounded-tl-sm shadow-sm text-sm font-bold break-words">${escapeHtml(text)}</div>`;
       area.appendChild(div);
       area.scrollTop = area.scrollHeight;
     }
@@ -409,26 +565,41 @@
       const area = document.getElementById("chat-area");
       const div = document.createElement("div");
       div.className = "flex justify-end animate-pop-in";
-
       let badgeStyle = "bg-white text-slate-700";
       if (isCorrect) badgeStyle = "bg-amber-300 text-rose-600 text-base";
       else if (answer === "はい") badgeStyle = "bg-white text-emerald-600";
       else if (answer === "いいえ") badgeStyle = "bg-white text-rose-600";
       else if (answer === "部分的にそう") badgeStyle = "bg-white text-amber-600";
-
       div.innerHTML = `
         <div class="max-w-[80%] bg-[#8DE055] text-slate-900 px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm text-right break-words">
           <span class="inline-block ${badgeStyle} px-2.5 py-0.5 rounded-lg font-black text-sm shadow-sm">${escapeHtml(answer)}</span>
           ${hint ? `<div class="text-xs font-bold text-slate-800 mt-1.5 text-left">${escapeHtml(hint)}</div>` : ""}
-        </div>
-      `;
+        </div>`;
       area.appendChild(div);
       area.scrollTop = area.scrollHeight;
     }
 
+    function startTypingIndicator() {
+      const el = document.getElementById("typing-indicator");
+      const txt = document.getElementById("typing-text");
+      txt.textContent = "AIが考え中...";
+      el.classList.remove("hidden");
+      let step = 0;
+      const msgs = ["お題と照合中...", "もうすぐ返事..."];
+      clearInterval(typingTimer);
+      typingTimer = setInterval(() => {
+        if (step < msgs.length) txt.textContent = msgs[step++];
+      }, 1400);
+    }
+
+    function stopTypingIndicator() {
+      clearInterval(typingTimer);
+      document.getElementById("typing-indicator").classList.add("hidden");
+    }
+
     function launchConfetti() {
       const colors = ["#FF6B6B", "#FFE66D", "#4ECDC4", "#A78BFA", "#FB923C", "#F472B6"];
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 65; i++) {
         const el = document.createElement("div");
         el.className = "confetti-piece";
         el.style.left = Math.random() * 100 + "vw";
@@ -447,29 +618,61 @@
       const title = document.getElementById("result-title");
       const topic = document.getElementById("result-topic");
       const stats = document.getElementById("result-stats");
+      const shareRow = document.getElementById("result-share-row");
+      const newAchBox = document.getElementById("result-new-ach");
+      const newAchList = document.getElementById("result-new-ach-list");
 
       topic.textContent = state.secretWord;
       stats.textContent = `質問回数：${state.questionCount}回`;
 
       if (isWin) {
-        iconWrap.className = "w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl shadow-inner";
+        saveData.wins++;
+        if (saveData.best === null || state.questionCount < saveData.best) saveData.best = state.questionCount;
+        saveData.recent = [state.secretWord, ...saveData.recent.filter(w => w !== state.secretWord)].slice(0, 10);
+        writeSave(saveData);
+
+        unlockAchievement("first_win");
+        if (state.questionCount <= 10) unlockAchievement("under_10");
+        if (state.questionCount <= 5) unlockAchievement("under_5");
+        if (!state.easyMode && !state.hintUsed) unlockAchievement("stoic");
+        if (state.isCustom) unlockAchievement("custom_win");
+        if (state.isExtended) unlockAchievement("extended_win");
+        if (state.genre === "食べ物") unlockAchievement("food_win");
+        if (state.genre === "動物") unlockAchievement("animal_win");
+        if (state.genre === "神羅万象") unlockAchievement("all_win");
+        if (saveData.wins >= 5) unlockAchievement("wins_5");
+
+        iconWrap.className = "w-16 h-16 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-3xl shadow-inner";
         icon.className = "fa-solid fa-trophy";
         title.textContent = "🎉 大正解！";
+        shareRow.classList.remove("hidden");
         launchConfetti();
       } else {
-        iconWrap.className = "w-20 h-20 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center text-4xl shadow-inner";
+        iconWrap.className = "w-16 h-16 mx-auto rounded-full bg-sky-100 text-sky-500 flex items-center justify-center text-3xl shadow-inner";
         icon.className = "fa-solid fa-lightbulb";
         title.textContent = "答え合わせ";
+        shareRow.classList.add("hidden");
       }
+
+      if (state.sessionNewAch.length > 0) {
+        newAchBox.classList.remove("hidden");
+        newAchList.innerHTML = state.sessionNewAch.map(a =>
+          `<span class="px-2 py-1 rounded-full bg-white border border-amber-300 text-amber-800 text-[11px] font-black">${a.icon} ${a.title}</span>`
+        ).join("");
+      } else {
+        newAchBox.classList.add("hidden");
+      }
+
       modal.classList.remove("hidden");
     }
 
-    function startGame(genre, word) {
-      state.genre = genre;
-      state.secretWord = word;
-      state.questionCount = 0;
-      state.isExtended = false;
-      state.easyMode = document.getElementById("easy-mode-toggle").checked;
+    function startGame(genre, word, isCustom = false) {
+      state = {
+        genre, isCustom, secretWord: word,
+        questionCount: 0, maxQuestions: 20, isExtended: false,
+        easyMode: document.getElementById("easy-mode-toggle").checked,
+        hintUsed: false, yesStreak: 0, isLoading: false, sessionNewAch: []
+      };
       document.getElementById("chat-area").innerHTML = "";
       updateHeader();
       showScreen("game");
@@ -484,78 +687,16 @@
         body: JSON.stringify({ prompt, systemInstruction, maxTokens })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.detail || data.error || `HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
       return data.text;
     }
 
-    // イベント登録
-    document.getElementById("btn-to-genre").addEventListener("click", () => showScreen("genre"));
-    document.getElementById("btn-back-title").addEventListener("click", () => showScreen("title"));
-    document.getElementById("btn-game-home").addEventListener("click", () => showScreen("genre"));
-    document.getElementById("btn-play-again").addEventListener("click", () => {
-      document.getElementById("modal-result").classList.add("hidden");
-      showScreen("genre");
-    });
-
-    document.getElementById("btn-give-up").addEventListener("click", () => showResultModal(false));
-    document.getElementById("btn-limit-continue").addEventListener("click", () => {
-      state.isExtended = true;
-      updateHeader();
-      document.getElementById("modal-limit").classList.add("hidden");
-      addSystemMessage("延長戦スタート！回数無制限で続けられます");
-    });
-    document.getElementById("btn-limit-reveal").addEventListener("click", () => {
-      document.getElementById("modal-limit").classList.add("hidden");
-      showResultModal(false);
-    });
-
-    document.querySelectorAll(".genre-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const genre = btn.dataset.genre;
-        const list = PRESET_TOPICS[genre];
-        const word = list[Math.floor(Math.random() * list.length)];
-        startGame(genre, word);
-      });
-    });
-
-    document.getElementById("btn-start-custom").addEventListener("click", async () => {
-      const customGenre = document.getElementById("custom-genre-input").value.trim();
-      if (!customGenre) {
-        showToast("ジャンルを入力してね！");
-        return;
-      }
-      const btn = document.getElementById("btn-start-custom");
-      btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> お題を考え中...`;
-      try {
-        const prompt = `「${customGenre}」のジャンルからクイズのお題を具体的な1単語だけ出力。記号や説明は不要。`;
-        const raw = await callGemini(prompt, "", 20);
-        const word = raw.replace(/[\n\r「」『』"*#]/g, "").trim();
-        startGame(customGenre, word);
-      } catch (e) {
-        showToast(`エラー: ${e.message}`);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<span>このジャンルで開始！</span><i class="fa-solid fa-paper-plane text-xs"></i>`;
-      }
-    });
-
-    document.getElementById("chat-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (state.isLoading) return;
-      const input = document.getElementById("user-input");
-      const text = input.value.trim();
-      if (!text) return;
-
-      input.value = "";
-      addUserBubble(text);
+    async function submitQuestion(text, isRetry = false) {
+      if (state.isLoading || !text) return;
+      if (!isRetry) addUserBubble(text);
       state.isLoading = true;
-      const typing = document.getElementById("typing-indicator");
-      const sendBtn = document.getElementById("btn-send");
-      typing.classList.remove("hidden");
-      sendBtn.disabled = true;
+      document.getElementById("btn-send").disabled = true;
+      startTypingIndicator();
 
       const systemInstruction = state.easyMode
         ? `逆アキネイターの出題者。秘密のお題は「${state.secretWord}」(ジャンル:${state.genre})。表記ゆれ・略称・ひらがな/カタカナ違いでも実質的に正解なら「正解！」とだけ返す。それ以外の質問は「判定|一言ヒント(15文字以内)」の形式のみで返す。判定は「はい」「いいえ」「部分的にそう」「わからない」のどれか。`
@@ -576,9 +717,17 @@
           hint = parts.slice(1).join(" ").trim();
         }
 
-        typing.classList.add("hidden");
-        addAiBubble(answer, hint, isCorrect);
+        // 連続「はい」判定
+        if (answer === "はい") {
+          state.yesStreak++;
+          if (state.yesStreak === 3) unlockAchievement("yes_3", true);
+          if (state.yesStreak === 5) unlockAchievement("yes_5", true);
+        } else if (!isCorrect) {
+          state.yesStreak = 0;
+        }
 
+        stopTypingIndicator();
+        addAiBubble(answer, hint, isCorrect);
         state.questionCount++;
         updateHeader();
 
@@ -588,14 +737,122 @@
           setTimeout(() => document.getElementById("modal-limit").classList.remove("hidden"), 400);
         }
       } catch (err) {
-        typing.classList.add("hidden");
-        addSystemMessage(`エラー詳細: ${escapeHtml(err.message)}`);
+        stopTypingIndicator();
+        addRetryMessage(err.message, text);
       } finally {
         state.isLoading = false;
-        sendBtn.disabled = false;
-        input.focus();
+        document.getElementById("btn-send").disabled = false;
+        document.getElementById("user-input").focus();
+      }
+    }
+
+    // イベント登録
+    document.getElementById("btn-to-genre").addEventListener("click", () => showScreen("genre"));
+    document.getElementById("btn-to-ach").addEventListener("click", () => showScreen("ach"));
+    document.getElementById("btn-ach-back").addEventListener("click", () => showScreen("title"));
+    document.getElementById("btn-back-title").addEventListener("click", () => showScreen("title"));
+    document.getElementById("btn-game-home").addEventListener("click", () => showScreen("genre"));
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      document.getElementById("modal-result").classList.add("hidden");
+      showScreen("genre");
+    });
+    document.getElementById("btn-give-up").addEventListener("click", () => showResultModal(false));
+    document.getElementById("btn-limit-continue").addEventListener("click", () => {
+      state.isExtended = true;
+      updateHeader();
+      document.getElementById("modal-limit").classList.add("hidden");
+      addSystemMessage("延長戦スタート！回数無制限で続けられます");
+    });
+    document.getElementById("btn-limit-reveal").addEventListener("click", () => {
+      document.getElementById("modal-limit").classList.add("hidden");
+      showResultModal(false);
+    });
+
+    // お助けヒント（1ゲーム1回）
+    document.getElementById("btn-one-hint").addEventListener("click", async () => {
+      if (state.hintUsed || state.isLoading) return;
+      state.hintUsed = true;
+      updateHeader();
+      state.isLoading = true;
+      startTypingIndicator();
+      try {
+        const prompt = `「${state.secretWord}」（ジャンル:${state.genre}）について、単語そのものは言わずに15〜25文字で分かりやすいヒントを1つだけ出してください。`;
+        const hint = await callGemini(prompt, "", 50);
+        stopTypingIndicator();
+        addSystemMessage(`💡 お助けヒント：${escapeHtml(hint)}`);
+      } catch (e) {
+        stopTypingIndicator();
+        state.hintUsed = false;
+        updateHeader();
+        showToast("ヒントの取得に失敗しました");
+      } finally {
+        state.isLoading = false;
       }
     });
+
+    // クイック質問チップ
+    document.querySelectorAll(".quick-chip").forEach(btn => {
+      btn.addEventListener("click", () => submitQuestion(btn.textContent.trim()));
+    });
+
+    // プリセット開始
+    document.querySelectorAll(".genre-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const genre = btn.dataset.genre;
+        const list = PRESET_TOPICS[genre];
+        startGame(genre, list[Math.floor(Math.random() * list.length)], false);
+      });
+    });
+
+    // 自由ジャンル開始
+    document.getElementById("btn-start-custom").addEventListener("click", async () => {
+      const customGenre = document.getElementById("custom-genre-input").value.trim();
+      if (!customGenre) return showToast("ジャンルを入力してね！");
+      const btn = document.getElementById("btn-start-custom");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> お題を考え中...`;
+      try {
+        const prompt = `「${customGenre}」のジャンルからクイズのお題を具体的な1単語だけ出力。記号や説明は不要。`;
+        const raw = await callGemini(prompt, "", 20);
+        const word = raw.replace(/[\n\r「」『』"*#]/g, "").trim();
+        startGame(customGenre, word, true);
+      } catch (e) {
+        showToast(`エラー: ${e.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>このジャンルで開始！</span><i class="fa-solid fa-paper-plane text-xs"></i>`;
+      }
+    });
+
+    // 質問フォーム送信
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("user-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      submitQuestion(text);
+    });
+
+    // SNSシェア＆コピー
+    function getShareText() {
+      return `逆アキネイターで「${state.secretWord}」（${state.genre}）を${state.questionCount}回の質問で当てました！🎉\n称号達成：${saveData.unlocked.length}/${ACHIEVEMENTS.length}\n#逆アキネイター`;
+    }
+    document.getElementById("btn-share-x").addEventListener("click", () => {
+      const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(getShareText())}&url=${encodeURIComponent(location.href)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+    document.getElementById("btn-share-copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(`${getShareText()}\n${location.href}`);
+        showToast("結果をコピーしました！");
+      } catch {
+        showToast("コピーに失敗しました");
+      }
+    });
+
+    // 初期表示
+    updateHomeSummary();
   </script>
 </body>
 </html>
