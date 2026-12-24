@@ -46,7 +46,7 @@ https://reverse-akinator-p.vercel.app/
 フロントエンド（`index.html`）からGemini APIを直接呼ぶとAPIキーが露出してしまうため、Vercelのサーバーレス関数（`api/gemini.js`）をプロキシとして挟み、APIキーはVercelの環境変数（`GEMINI_API_KEY`）で安全に管理しています。
 
 ### 2. レスポンス速度の最適化（約2〜3秒で応答）
-当初は厳密なJSONモード（`responseMimeType: 'application/json'`）で判定結果を受け取っていましたが、ゲームのテンポを上げるために**軽量なテキスト1行出力（例：`はい` / `はい|一言ヒント`）**へ設計を変更しました。  
+当初は厳密なJSONモード（`responseMimeType: 'application/json'`）で判定結果を受け取っていましたが、ゲームのテンポを上げるために軽量なテキスト1行出力（例：`はい` / `はい|一言ヒント`）へ設計を変更しました。  
 あわせて `maxOutputTokens` を最小限に絞り、`temperature: 0.2` に設定することで、本番環境で平均2〜3秒の快適な応答速度を実現しています。
 
 ### 3. 体感待ち時間の軽減
